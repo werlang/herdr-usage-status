@@ -27,6 +27,7 @@ With the optional `mod-manager` mod installed, a puzzle icon left of the gauge o
 - The gauge color is the highest used percentage across providers with data.
 - Each provider polls on its own schedule: Claude 5 min, Copilot 5 min, Codex 2 min, OpenCode 2 min, Antigravity 10 min.
 - The panel's refresh button fetches every provider immediately and spins while any request is in flight. A helper that hangs is marked failed after 60 seconds so the button stops spinning and can be retried.
+- **Claude usage** and **Codex usage** in the panel header open the corresponding account usage pages in the desktop's browser. Both links are available even if the provider has no usage data.
 - Successful results are cached in hidden `.cache-*.json` files. On a failed refresh the panel keeps the last data and labels it `cached` / `stale`; the bar never shows an `offline` provider just because one request failed.
 - Claude `429` responses are handled with the cache; the helper retries on the next poll.
 - Codex is optional and is hidden when `~/.codex/auth.json` has no valid ChatGPT token. The helper never refreshes credentials.
@@ -60,5 +61,6 @@ With the optional `mod-manager` mod installed, a puzzle icon left of the gauge o
 - `herdr-app check` passes for `mods/usage-status`.
 - The gauge appears in the status bar and changes color with the highest usage.
 - Clicking the gauge opens the compact panel; Escape/outside closes it.
+- The two usage links open the Claude and Codex usage pages in the desktop browser.
 - Claude, Antigravity, Copilot, and OpenCode rows show the expected values; Codex is hidden without a valid session.
 - `herdr-app status` reports no errors.

@@ -14,6 +14,8 @@ One compact usage gauge in Herdr's bottom status bar. Click it for a small panel
 
 The gauge color follows the fullest provider: normal, yellow at 70%+, red at 90%+. Hovering shows a one-line summary; clicking opens the panel with used percentages, bars, `% left`, reset times, and `live` / `cached` / `stale` status. The refresh icon in the panel header spins while any provider is fetching and re-runs every provider when clicked.
 
+**Claude usage** and **Codex usage** in the panel header open the respective usage pages in the desktop's default browser, even when no usage reading is available.
+
 ## Banked Codex resets
 
 When Codex has banked rate-limit resets, the Codex heading in the usage panel gets a small badge with the count (accent-colored while a Codex limit is maxed out). Clicking the badge expands one card per reset under the Codex windows: title, type, expiry (date and countdown, soonest first), grant date, and description. **Activate** asks for confirmation, then redeems that reset.

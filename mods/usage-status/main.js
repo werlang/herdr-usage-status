@@ -17,6 +17,24 @@ const HELPERS = {
   copilot: ["node", "copilot-usage.mjs", "Copilot"],
 };
 
+const USAGE_PAGES = [
+  ["claude", "Claude usage", "https://claude.ai/settings/usage"],
+  ["codex", "Codex usage", "https://chatgpt.com/settings/usage?tab=overview"],
+];
+
+async function openUsagePage(title, url) {
+  try {
+    const platform = window().platform;
+    const [command, ...args] = platform === "macos" ? ["/usr/bin/open", url]
+      : platform === "windows" ? ["rundll32.exe", "url.dll,FileProtocolHandler", url]
+      : ["xdg-open", url];
+    const result = await exec(command, args);
+    if (result.code !== 0) throw new Error(result.stderr.trim() || `${command} exited with code ${result.code}`);
+  } catch (error) {
+    notify({ title: `Could not open ${title}`, body: String(error?.message ?? error), level: "error" });
+  }
+}
+
 function clamp(value, min, max) {
   const number = Number.isFinite(value) ? value : 0;
   return Math.max(min, Math.min(max, number));
@@ -711,7 +729,11 @@ export default class UsageStatus extends View {
       .text_size(11.5).text_color(t.muted)
       .child(h_flex().flex_none().px(12).gap(8).items_center()
         .child(div().flex_1().text_size(12).text_color(t.foreground).child("Usage limits"))
-        .child(div().text_size(10).text_color(t.dim).child("click outside to close"))
+        .children(USAGE_PAGES.map(([id, title, url]) => div().id(`usage-page-${id}`).flex_none()
+          .px(4).py(2).rounded(4).cursor_pointer().text_size(10.5).text_color(t.accent)
+          .hover(s => s.bg(t.hover))
+          .on_click(() => { void openUsagePage(title, url); })
+          .child(title)))
         .child(this.refreshButton(t)))
       .child(scrolls
         ? v_flex().id("usage-details-scroll").flex_none().h(scrollMax).overflow_y_scrollbar().mode("always").child(body)
