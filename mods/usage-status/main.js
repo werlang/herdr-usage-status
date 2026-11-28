@@ -363,7 +363,6 @@ export default class UsageStatus extends View {
   /** The single status-bar control: one gauge, colored by the fullest provider. */
   usageButton(t) {
     const peak = this.peakUsage();
-    if (peak === null && !this.isLoading()) return null;
     const color = peak === null ? t.dim : peak >= 90 ? t.blocked : peak >= 70 ? t.working : t.muted;
     return h_flex().id("usage-meter").px(2).py(2).rounded(4).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
       .tooltip(this.usageSummary())
@@ -746,8 +745,7 @@ export default class UsageStatus extends View {
     const list = agents();
     const needs = list.filter(a => a.status === "blocked").length;
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/usage-status/${icon}.svg`).size(13)).child(text);
-    const button = this.usageButton(t);
-    const usage = button && Popover.new("usage-details")
+    const usage = Popover.new("usage-details")
       .open(this.detailsOpen)
       .on_open_change((open, cx) => {
         this.detailsOpen = open;
@@ -755,7 +753,7 @@ export default class UsageStatus extends View {
         cx.notify();
       })
       .anchor("bottom_left")
-      .trigger(button)
+      .trigger(this.usageButton(t))
       .content(this.detailsPanel(t));
     return h_flex().size_full().px(14).gap(16).items_center().bg(t.chrome).border_t(1).border_color(t.border).text_size(11.8).text_color(t.muted)
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
@@ -763,7 +761,7 @@ export default class UsageStatus extends View {
       .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} agents`)
         .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} needs you`))))
       .when(Boolean(this.modsButton(t)), el => el.child(this.modsButton(t)))
-      .when(Boolean(usage), el => el.child(usage))
+      .child(usage)
       .child(div().flex_1())
       .child(div().id("palette").text_color(t.dim).on_click(() => run("app.palette")).child(this.hint(t)));
   }
