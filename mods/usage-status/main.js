@@ -470,8 +470,18 @@ export default class UsageStatus extends View {
     if (usage.five_hour) rows.push(this.detailsRow(t, "5-hour", usage.five_hour.utilization, this.resetNote(usage.five_hour)));
     if (usage.seven_day) rows.push(this.detailsRow(t, "7-day", usage.seven_day.utilization, this.resetNote(usage.seven_day)));
     if (!rows.length) return null;
-    if (this.resetsExpanded) rows.push(this.resetsList(t));
+    if (this.showResetCards) rows.push(this.resetsList(t));
     return this.detailsSection(t, "mods/usage-status/codex.svg", t.muted, "Codex", status, rows, false, this.resetsBadge(t));
+  }
+
+  /** The latest reported count of banked Codex resets. */
+  get codexResetCount() {
+    return this.providers.codex.data?.reset_credits?.available ?? 0;
+  }
+
+  /** Keep the rendered reset cards and the panel height in sync after refreshes. */
+  get showResetCards() {
+    return this.resetsExpanded && this.codexResetCount > 0;
   }
 
   /** Codex's banked resets that can still be redeemed, soonest to expire first. */
@@ -495,7 +505,7 @@ export default class UsageStatus extends View {
    * the reset cards under the Codex windows.
    */
   resetsBadge(t) {
-    const count = this.providers.codex.data?.reset_credits?.available ?? 0;
+    const count = this.codexResetCount;
     if (count <= 0) return null;
     const maxed = this.codexMaxed();
     const open = this.resetsExpanded;
@@ -605,14 +615,13 @@ export default class UsageStatus extends View {
   /** The reset cards shown under the Codex windows when the badge is open. */
   resetsList(t) {
     const credits = this.codexResets();
-    const banked = this.providers.codex.data?.reset_credits?.available ?? 0;
     const message = this.resetMessage;
     const messageColor = message && { success: t.done, info: t.muted, warning: t.working, error: t.blocked }[message.level];
     return v_flex().gap(6).pt(4).text_size(11)
       .when(Boolean(message), (el) => el.child(div().text_size(10.5).text_color(messageColor).whitespace_normal().child(message.text)))
       .children(credits.length
         ? credits.map((credit, index) => this.resetCard(t, credit, index))
-        : [div().text_color(t.dim).child(banked > 0 ? "Details unavailable right now. Refresh to retry." : "No banked resets")]);
+        : [div().text_color(t.dim).child("Details unavailable right now. Refresh to retry.")]);
   }
 
   copilotDetails(t) {
@@ -678,7 +687,7 @@ export default class UsageStatus extends View {
     }
     if (p.codex.data && windows(p.codex.data)) {
       let h = HEAD + windows(p.codex.data) * ROW;
-      if (this.resetsExpanded) {
+      if (this.showResetCards) {
         const cards = Math.max(1, this.codexResets().length);
         h += 4 + cards * (CARD + 6) + (this.resetMessage ? 34 : 0) + (this.resetConfirm ? 30 : 0);
       }
