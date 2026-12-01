@@ -13,7 +13,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HELPERS = {
   claude: ["python3", "usage.py", "Claude"],
   antigravity: ["python3", "antigravity-usage.py", "Antigravity"],
-  codex: ["python3", "codex-usage.py", "Codex"],
+  // Allow the usage request and optional credit-details request to finish
+  // before Herdr's command deadline, within the 60-second refresh watchdog.
+  codex: ["python3", "codex-usage.py", "Codex", { timeout: 55_000 }],
   copilot: ["node", "copilot-usage.mjs", "Copilot"],
 };
 
@@ -210,10 +212,11 @@ export default class UsageStatus extends View {
    * @param {string} interpreter - Executable name ("python3" or "node").
    * @param {string} scriptName - Script filename inside the mod directory.
    * @param {string} label - Human-readable provider label for error messages.
+   * @param {{timeout: number}} [options] - Herdr command deadline in milliseconds.
    * @returns {Promise<object>} Parsed helper output.
    */
-  async runHelper(interpreter, scriptName, label) {
-    const result = await exec(interpreter, [`${appHome()}/mods/usage-status/${scriptName}`]);
+  async runHelper(interpreter, scriptName, label, options) {
+    const result = await exec(interpreter, [`${appHome()}/mods/usage-status/${scriptName}`], options);
     if (result.code !== 0) throw new Error(result.stderr.trim() || `${label} helper exited ${result.code}`);
     const data = JSON.parse(result.stdout);
     if (!data.ok) throw new Error(data.error || `${label} usage request failed`);
