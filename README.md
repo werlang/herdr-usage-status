@@ -88,3 +88,7 @@ This repo is an app-mod repo. To share it on `herdr.dev/mods`:
 - make the repository public.
 
 See `.agents/skills/herdr-publish/SKILL.md` and `references/publishing.md` for the full checklist.
+
+## License
+
+MIT © 2026 [Pablo Werlang](https://github.com/werlang). See [`LICENSE`](LICENSE).
