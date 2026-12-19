@@ -107,17 +107,23 @@ export default class UsageStatus extends View {
     // (herdr-mod-manager repo) is installed; rechecked so a sync or an
     // uninstall shows up without reloading the bar.
     this.hasModManager = false;
+    this.hasMonitor = false;
     this.modUpdates = 0;
     this.checkModManager(cx);
     cx.timer.every(15_000, (cx) => this.checkModManager(cx));
   }
 
   /**
-   * Detects the optional mod-manager mod and redraws when that changes.
+   * Detects the optional mod-manager and herdr-monitor mods and redraws when that changes.
    * @param {import("gpui-kit").AsyncContext} cx
    */
   checkModManager(cx) {
     cx.spawn(async (cx) => {
+      const hasMonitor = await fs.exists(`${appHome()}/mods/herdr-monitor/main.js`).catch(() => false);
+      if (hasMonitor !== this.hasMonitor) {
+        this.hasMonitor = hasMonitor;
+        cx.notify();
+      }
       const has = await fs.exists(`${appHome()}/mods/mod-manager/main.js`).catch(() => false);
       const updates = has ? await this.readModUpdates() : null;
       const count = updates?.count ?? 0;
@@ -205,6 +211,15 @@ export default class UsageStatus extends View {
       .on_click(() => run("mod.open", { name: "mod-manager" }))
       .child(svg("mods/usage-status/puzzle.svg").size(13).flex_none().text_color(n ? t.accent : t.muted))
       .when(n > 0, (el) => el.child(div().flex_none().text_size(10.5).text_color(t.accent).child(String(n))));
+  }
+
+  /** Status-bar button that opens the system monitor (herdr-monitor), with its bound key in the tooltip. */
+  monitorButton(t) {
+    const key = this.keyLabel("mod.open:herdr-monitor");
+    return h_flex().id("monitor-button").px(2).py(2).rounded(4).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
+      .tooltip(key ? `Herdr Monitor  ${key}` : "Herdr Monitor")
+      .on_click(() => run("mod.open", { name: "herdr-monitor" }))
+      .child(svg("mods/usage-status/activity.svg").size(13).flex_none().text_color(t.muted));
   }
 
   /**
@@ -754,6 +769,7 @@ export default class UsageStatus extends View {
         .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} needs you`))))
       .when(Boolean(this.modsButton(t)), el => el.child(this.modsButton(t)))
       .when(Boolean(usage), el => el.child(usage))
+      .when(this.hasMonitor, el => el.child(this.monitorButton(t)))
       .child(div().flex_1())
       .child(div().id("palette").text_color(t.dim).on_click(() => run("app.palette")).child(this.hint(t)));
   }

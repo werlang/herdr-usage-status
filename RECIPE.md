@@ -41,7 +41,7 @@ With the optional `mod-manager` mod installed, a puzzle icon left of the gauge o
 - `codex-usage.py` — `GET https://chatgpt.com/backend-api/wham/usage` with the local Codex OAuth token, handles current and legacy window shapes, caches, never refreshes the token. When `rate_limit_reset_credits.available_count` > 0 it also reads `GET wham/rate-limit-reset-credits` for each reset's details.
 - `codex-reset.py <credit-id>` — redeems one reset by running `codex app-server` and sending `account/rateLimitResetCredit/consume` (with a fresh UUID idempotency key), so the Codex CLI handles auth.
 - OpenCode — `opencode api GET /api/experimental/usage/limits`.
-- `gauge.svg` is the status-bar icon, `refresh.svg` the panel refresh control, and `codex.svg` the Codex glyph, `puzzle.svg` the Mods button, `reset.svg` the banked-resets badge in the Codex section.
+- `gauge.svg` is the status-bar icon, `refresh.svg` the panel refresh control, and `codex.svg` the Codex glyph, `puzzle.svg` the Mods button, `activity.svg` the Herdr Monitor button, `reset.svg` the banked-resets badge in the Codex section.
 - `herdr` APIs: `exec`, `appHome`, `theme`, `spaces`, `agents`, `window`, `keys`, `run`; `Popover` from `gpui-base`.
 - The personal layout `werlang.json` points the `status` block at `usage-status`.
 

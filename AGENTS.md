@@ -4,6 +4,8 @@ Source of truth for the `usage-status` mod: a single gauge icon in Herdr's statu
 
 ## Optional integration
 
+If the `herdr-monitor` mod (`herdr-monitor` repo) is installed, the bar shows an activity icon to the right of the gauge that opens it (`mod.open herdr-monitor`), detected by `mods/herdr-monitor/main.js` every 15 s.
+
 If the `mod-manager` mod (`herdr-mod-manager` repo) is installed, the bar shows a puzzle icon to the left of the gauge that opens the **Mods** screen (`mod.open mod-manager`). Detection checks `mods/mod-manager/main.js` every 15 s; without it the icon does not appear. The icon displays how many mod updates are available by reading `mods-disabled/.mod-manager-updates.json`; if that file is older than a day, the bar fetches `https://assets.herdr.dev/mods/index.json` and rewrites it (at most one attempt per hour), using `.mod-manager-sources.json`. It only counts mods whose folder changed: when the repo commit changed, it queries the folder hash on GitHub (`contents/<path>/mods?ref=<commit>`) and compares it with the recorded `tree`. When offline or rate-limited, it does not count. It does not write sources (owned by `mod-manager`). The format belongs to `mod-manager`: if changed there, update it here too.
 
 ## Rule: always update Herdr's live folder

@@ -24,6 +24,8 @@ When Codex has banked rate-limit resets, the Codex heading in the usage panel ge
 
 ## Mods button
 
+When the optional `herdr-monitor` mod is installed, an activity icon sits right of the gauge and opens the **Herdr Monitor** (`mod.open herdr-monitor`). It is detected the same way as the Mods icon below.
+
 When the optional [`mod-manager`](https://github.com/werlang/herdr-mod-manager) mod is installed, a puzzle icon sits left of the gauge; clicking it opens the **Mods** screen (`mod.open mod-manager`), and its tooltip shows the bound key. Without that mod the icon isn't drawn. Detection is a check for `mods/mod-manager/main.js`, repeated every 15 seconds. The icon turns accent-colored with a count when mods installed from herdr.dev have updates. Once a day (even while the Mods screen stays closed) it fetches the herdr.dev mods index to recount them.
 
 ## Requirements
