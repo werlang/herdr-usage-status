@@ -3,6 +3,9 @@ import { h_flex, v_flex, Popover } from "gpui-base";
 import { spaces, agents, theme, run, window, keys, exec, appHome, notify } from "herdr";
 import * as fs from "fs/promises";
 
+/** How often the Herdr Monitor icon rechecks CPU; a reading costs about 0.1 s of it. */
+const MONITOR_POLL_MS = 15_000;
+
 // Claude moves fastest (5-hour window), Copilot changes per request, and
 // OpenCode Go is a monthly allowance. Poll each at its own pace.
 const POLL = { claude: 300_000, antigravity: 600_000, codex: 120_000, copilot: 300_000, opencode: 120_000 };
@@ -108,6 +111,10 @@ export default class UsageStatus extends View {
     // uninstall shows up without reloading the bar.
     this.hasModManager = false;
     this.hasMonitor = false;
+    this.herdrCpu = null;
+    this.cpuReading = null;
+    cx.timer.after(3000, (cx) => this.readHerdrCpu(cx));
+    cx.timer.every(MONITOR_POLL_MS, (cx) => this.readHerdrCpu(cx));
     this.modUpdates = 0;
     this.checkModManager(cx);
     cx.timer.every(15_000, (cx) => this.checkModManager(cx));
@@ -213,13 +220,50 @@ export default class UsageStatus extends View {
       .when(n > 0, (el) => el.child(div().flex_none().text_size(10.5).text_color(t.accent).child(String(n))));
   }
 
-  /** Status-bar button that opens the system monitor (herdr-monitor), with its bound key in the tooltip. */
+  /**
+   * Herdr's CPU since the last reading, from herdr-monitor's sampler. 100 is one full core.
+   * @param {import("gpui-kit").AsyncContext} cx
+   */
+  readHerdrCpu(cx) {
+    if (!this.hasMonitor || this.readingCpu || !window()?.visible) return;
+    this.readingCpu = true;
+    cx.spawn(async (cx) => {
+      let cpu = null;
+      try {
+        const result = await exec("python3", [`${appHome()}/mods/herdr-monitor/sampler.py`], { timeout: 10_000 });
+        if (result.code !== 0) throw new Error(result.stderr);
+        const { t, processes } = JSON.parse(result.stdout);
+        // `childCpu` of the app itself: the short commands mods run.
+        const used = new Map(processes.map((p) => [`${p.pid}:${p.start}`, p.cpu + (p.role === "app" ? p.childCpu : 0)]));
+        const before = this.cpuReading;
+        this.cpuReading = { t, used };
+        if (before && t > before.t) {
+          let seconds = 0;
+          for (const [id, value] of used) if (before.used.has(id)) seconds += Math.max(0, value - before.used.get(id));
+          cpu = (seconds / (t - before.t)) * 100;
+        }
+      } catch {
+        this.cpuReading = null;
+      } finally {
+        this.readingCpu = false;
+      }
+      const changed = Math.round(cpu ?? -1) !== Math.round(this.herdrCpu ?? -1);
+      this.herdrCpu = cpu;
+      if (changed) cx.notify();
+    });
+  }
+
+  /** Status-bar button that opens the system monitor (herdr-monitor), colored by Herdr's CPU. */
   monitorButton(t) {
     const key = this.keyLabel("mod.open:herdr-monitor");
+    const cpu = this.herdrCpu;
+    // Same limits as `cpuLevel` in herdr-monitor/logic.js.
+    const color = cpu === null ? t.muted : cpu >= 150 ? t.blocked : cpu >= 60 ? t.working : t.ansi2;
+    const label = cpu === null ? "Herdr Monitor" : `Herdr Monitor · ${Math.round(cpu)}% CPU`;
     return h_flex().id("monitor-button").px(2).py(2).rounded(4).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
-      .tooltip(key ? `Herdr Monitor  ${key}` : "Herdr Monitor")
+      .tooltip(key ? `${label}  ${key}` : label)
       .on_click(() => run("mod.open", { name: "herdr-monitor" }))
-      .child(svg("mods/usage-status/activity.svg").size(13).flex_none().text_color(t.muted));
+      .child(svg("mods/usage-status/activity.svg").size(13).flex_none().text_color(color));
   }
 
   /**
