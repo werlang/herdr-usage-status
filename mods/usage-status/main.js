@@ -8,7 +8,7 @@ const MONITOR_POLL_MS = 30_000;
 
 // Claude moves fastest (5-hour window), Copilot changes per request, and
 // OpenCode Go is a monthly allowance. Poll each at its own pace.
-const POLL = { claude: 300_000, antigravity: 600_000, codex: 120_000, copilot: 300_000, opencode: 120_000 };
+const POLL = { claude: 300_000, antigravity: 600_000, codex: 300_000, copilot: 300_000, opencode: 300_000 };
 const STALE = { claude: 10 * 60_000, antigravity: 20 * 60_000, codex: 10 * 60_000, copilot: 15 * 60_000, opencode: 10 * 60_000 };
 /** How often the Mods button checks herdr.dev for mod updates (mod-manager does it on open too). */
 const DAY_MS = 24 * 60 * 60 * 1000;
