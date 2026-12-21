@@ -422,8 +422,7 @@ export default class UsageStatus extends View {
       .accessibility_label(loading ? "Refreshing usage limits" : "Refresh usage limits")
       .role("button")
       .on_click((_event, cx) => this.refreshAll(cx))
-      .child(svg("mods/usage-status/refresh.svg").size(13).flex_none().text_color(loading ? t.working : t.muted)
-        .when(loading, (el) => el.spin(900)));
+      .child(svg("mods/usage-status/refresh.svg").size(13).flex_none().text_color(loading ? t.working : t.muted));
   }
 
   /** One labelled bar inside the details panel, with the reset on the same line. */
