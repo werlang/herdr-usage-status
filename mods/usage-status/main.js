@@ -4,7 +4,7 @@ import { spaces, agents, theme, run, window, keys, exec, appHome, notify } from 
 import * as fs from "fs/promises";
 
 /** How often the Herdr Monitor icon rechecks CPU; a reading costs about 0.1 s of it. */
-const MONITOR_POLL_MS = 15_000;
+const MONITOR_POLL_MS = 30_000;
 
 // Claude moves fastest (5-hour window), Copilot changes per request, and
 // OpenCode Go is a monthly allowance. Poll each at its own pace.
@@ -117,7 +117,7 @@ export default class UsageStatus extends View {
     cx.timer.every(MONITOR_POLL_MS, (cx) => this.readHerdrCpu(cx));
     this.modUpdates = 0;
     this.checkModManager(cx);
-    cx.timer.every(15_000, (cx) => this.checkModManager(cx));
+    cx.timer.every(60_000, (cx) => this.checkModManager(cx));
   }
 
   /**
