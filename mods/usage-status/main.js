@@ -102,10 +102,10 @@ export default class UsageStatus extends View {
     );
     for (const name of Object.keys(POLL)) {
       this.refresh(name, cx);
-      cx.timer.every(POLL[name], (cx) => this.refresh(name, cx));
+      cx.timer.every(POLL[name], (cx) => { if (window()?.visible) this.refresh(name, cx); });
     }
     // The reset countdown and the stale labels age even when a fetch fails.
-    cx.timer.every(30_000, (cx) => cx.notify());
+    cx.timer.every(30_000, (cx) => { if (window()?.visible) cx.notify(); });
     // The Mods button shows only while the optional mod-manager mod
     // (herdr-mod-manager repo) is installed; rechecked so a sync or an
     // uninstall shows up without reloading the bar.
@@ -117,7 +117,7 @@ export default class UsageStatus extends View {
     cx.timer.every(MONITOR_POLL_MS, (cx) => this.readHerdrCpu(cx));
     this.modUpdates = 0;
     this.checkModManager(cx);
-    cx.timer.every(60_000, (cx) => this.checkModManager(cx));
+    cx.timer.every(60_000, (cx) => { if (window()?.visible) this.checkModManager(cx); });
   }
 
   /**
