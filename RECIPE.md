@@ -35,7 +35,7 @@ With the optional `mod-manager` mod installed, a puzzle icon left of the gauge o
 ## Built from
 
 - A clone of the shipped `workspace-status` mod (`mods/usage-status/main.js`) that keeps the existing machine/branch/agents/palette content and adds the gauge.
-- `usage.py` — Claude: Keychain token + `https://api.anthropic.com/api/oauth/usage`, cache, 429 handling.
+- `usage.py` — Claude: token from the Keychain or `~/.claude/.credentials.json` (whichever expires last) + `https://api.anthropic.com/api/oauth/usage`, cache, 429 handling.
 - `antigravity-usage.py` — runs `agy -p "/usage"`, parses tab-separated quota rows, selects Gemini Models as primary and keeps Claude/GPT and Argon as extra groups.
 - `copilot-usage.mjs` — starts the Copilot CLI SDK, calls `account.getQuota`, returns the premium-request snapshot.
 - `codex-usage.py` — `GET https://chatgpt.com/backend-api/wham/usage` with the local Codex OAuth token, handles current and legacy window shapes, caches, never refreshes the token. When `rate_limit_reset_credits.available_count` > 0 it also reads `GET wham/rate-limit-reset-credits` for each reset's details.
@@ -47,7 +47,7 @@ With the optional `mod-manager` mod installed, a puzzle icon left of the gauge o
 
 ## Watch out
 
-- The Claude Keychain read is macOS-specific; on other platforms the Claude section stays hidden until there is a cache.
+- The Claude Keychain read is macOS-specific; elsewhere, or when the Keychain is locked, `usage.py` relies on `~/.claude/.credentials.json`.
 - Antigravity's `/usage` command takes about 3 seconds; it polls every 10 minutes. Its output can change; the parser handles five-hour/weekly labels and groups.
 - Copilot's SDK path is resolved next to the installed `copilot` binary. If Copilot is not installed, the section is hidden.
 - The helpers write caches into the mod folder. They are hidden and excluded from git; do not commit them.

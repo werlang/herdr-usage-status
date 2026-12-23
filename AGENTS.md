@@ -35,7 +35,7 @@ Keep the folder name `usage-status`: `main.js` references `mods/usage-status/...
 
 ## Data and credentials
 
-The helpers read local credentials (Claude Keychain, `~/.codex/auth.json`) and call local endpoints/CLIs. No credentials are stored in the repository. `.cache-*.json` files are local and listed in `.gitignore`.
+The helpers read local credentials (Claude Keychain or `~/.claude/.credentials.json`, `~/.codex/auth.json`) and call local endpoints/CLIs. No credentials are stored in the repository. `.cache-*.json` files are local and listed in `.gitignore`.
 
 Providers without data are hidden in the panel (Codex, for example, only appears when a valid session exists).
 

@@ -6,7 +6,7 @@ One compact usage gauge in Herdr's bottom status bar. Click it for a small panel
 
 ## What it shows
 
-- **Claude** — 5-hour and 7-day usage, reset countdowns. Reads Claude Code's OAuth token from the login Keychain.
+- **Claude** — 5-hour and 7-day usage, reset countdowns. Reads Claude Code's OAuth token from the login Keychain or `~/.claude/.credentials.json` (used by Claude Code when the Keychain is locked), whichever expires last.
 - **Antigravity** — Gemini 5-hour/weekly, Claude/GPT 5-hour/weekly, and Gemini 4 Argon weekly. Runs the read-only `agy -p "/usage"` command.
 - **GitHub Copilot** — premium-request quota, used/entitlement.
 - **OpenCode Go** — rolling, weekly, and monthly allowances from the local OpenCode service.
@@ -30,7 +30,7 @@ When the optional [`mod-manager`](https://github.com/werlang/herdr-mod-manager) 
 
 ## Requirements
 
-- macOS for the Claude Keychain read (`security`). The other providers are optional.
+- Claude: a Claude Code login, read from the macOS Keychain (`security`) or `~/.claude/.credentials.json`. The other providers are optional.
 - `python3`.
 - Optional: `node` + the `copilot` CLI (GitHub Copilot), `opencode` (OpenCode Go), `agy` (Antigravity), and `~/.codex/auth.json` (Codex).
 - A Herdr personal layout that points the `status` block to `usage-status`.

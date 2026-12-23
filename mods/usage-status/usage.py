@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Print Claude subscription usage as one JSON object for the usage-status mod.
 
-Reads the OAuth token Claude Code keeps in the login Keychain, asks Anthropic's
-usage endpoint for the current limits, and prints only the windows the bar
-needs. The token never leaves this process and is never written to stdout.
+Reads the OAuth token Claude Code keeps in the login Keychain, or in
+~/.claude/.credentials.json when the Keychain is locked, asks Anthropic's usage
+endpoint for the current limits, and prints only the windows the bar needs. The token never leaves this process and is never written to stdout.
 
 A successful result is cached on disk so the meter can keep showing the last
 known numbers, clearly marked stale, while the endpoint is rate limited.
@@ -18,27 +18,59 @@ import urllib.error
 import urllib.request
 
 KEYCHAIN_SERVICE = "Claude Code-credentials"
+# `security` exits with this (errSecInteractionNotAllowed) when the Keychain is locked.
+KEYCHAIN_LOCKED = 36
+CREDENTIALS_PATH = os.path.expanduser("~/.claude/.credentials.json")
 USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
 CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache-claude.json")
 CACHE_MAX_AGE = 7 * 24 * 3600
 WINDOWS = ("five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet")
 
 
-def access_token():
-    """Return Claude Code's OAuth token without exposing it to the caller."""
-    result = subprocess.run(
-        ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"],
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
+def keychain_credentials():
+    """Return Claude Code's OAuth entry from the login Keychain."""
+    try:
+        result = subprocess.run(
+            ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Keychain read timed out") from None
+    if result.returncode == KEYCHAIN_LOCKED:
+        raise RuntimeError("login Keychain is locked")
     if result.returncode != 0:
         raise RuntimeError("Claude credentials not found in Keychain")
-    credentials = json.loads(result.stdout)
-    token = credentials.get("claudeAiOauth", {}).get("accessToken")
-    if not token:
-        raise RuntimeError("Claude Keychain item has no access token")
-    return token
+    return json.loads(result.stdout).get("claudeAiOauth") or {}
+
+
+def file_credentials():
+    """Return the OAuth entry from the file Claude Code uses without a Keychain."""
+    with open(CREDENTIALS_PATH, encoding="utf-8") as handle:
+        return json.load(handle).get("claudeAiOauth") or {}
+
+
+def access_token():
+    """Return Claude Code's OAuth token without exposing it to the caller.
+
+    Claude Code writes to the file when the Keychain is locked, so either
+    source can hold an outdated token: use the one that expires last.
+    """
+    found = []
+    reason = "Claude credentials not found"
+    try:
+        found.append(keychain_credentials())
+    except Exception as error:  # noqa: BLE001 - the file may still have a token
+        reason = str(error)
+    try:
+        found.append(file_credentials())
+    except Exception:  # noqa: BLE001 - the file is absent on most Macs
+        pass
+    found = [entry for entry in found if entry.get("accessToken")]
+    if not found:
+        raise RuntimeError(reason)
+    return max(found, key=lambda entry: entry.get("expiresAt") or 0)["accessToken"]
 
 
 def fetch_usage(token):
